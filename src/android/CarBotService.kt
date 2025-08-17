@@ -78,7 +78,7 @@ class CarBotService : MediaBrowserServiceCompat() {
     private fun initializeWakeWordDetection() {
         try {
             porcupineManager = PorcupineManager.Builder()
-                .setAccessKey("REDACTED_ROTATE_ME")
+                .setAccessKey(BuildConfig.PICOVOICE_ACCESS_KEY)
                 .setKeywordPaths(listOf("Hello-My-Car_en_mac_v3_0_0.ppn"))
                 .setSensitivity(0.5f)
                 .build(this) { keywordIndex ->
