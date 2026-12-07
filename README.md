@@ -1,43 +1,45 @@
-# CarBot AI - Advanced Voice Assistant for Android Auto
+# CarBot AI (JavaScript version)
 
-An intelligent AI voice assistant with real-time data searching capabilities, designed for Android Auto platform integration. This advanced voice bot provides superior conversational AI with live internet access, making it more capable than traditional voice assistants.
+A prototype voice assistant for Android Auto. A Node.js backend listens for the wake word "Hello My Car", turns the driver's speech into text, sends it to a large language model, and speaks the answer back, so the assistant can be used by voice without looking at the screen. A small Android app connects the backend to the car.
+
+This repository is the original JavaScript version, last updated in August 2025. Development continued in [carbot-kotlin-androidauto](https://github.com/bluehawana/carbot-kotlin-androidauto), which started as a copy of this repository and adds a Cloudflare Worker backend and a larger native Android app.
 
 ## Features
 
-- Advanced wake word detection ("Hello My Car")
-- Real-time web search and data retrieval
-- Intelligent speech recognition and natural text-to-speech
-- Context-aware conversations with memory
-- Car-optimized interface and controls
-- Live traffic, weather, and location data
-- Android Auto platform integration
+- Wake word detection with Picovoice Porcupine and a custom "Hello My Car" model (`models/`, `src/wakeword/`)
+- Speech-to-text through Google Cloud Speech, with Whisper and local STT services as alternatives (`src/services/`)
+- Text-to-speech with Microsoft Edge TTS (`msedge-tts`)
+- Pluggable LLM provider (`src/ai/aiProvider.js`): OpenAI, Anthropic, Grok, Groq, Together, Cohere or a local Ollama model; the code currently forces Groq
+- Conversation context, voice activity detection and audio ducking services
+- Express and Socket.IO API used by the Android app: `GET /health`, `POST /api/wake-word`, `POST /api/voice-command`
+- Optional data sources for weather, places, search and X (Twitter) through their APIs
+- Android app (`android/`, package `com.aicarbot.app`, Java) with a media browser service for Android Auto that sends voice commands to the backend
 
-## Setup
+## Tech stack
 
-1. Install dependencies:
+Node.js 18+, Express, Socket.IO, Picovoice Porcupine, Google Cloud Speech, msedge-tts, OpenAI SDK, Jest. Android app in Java with AndroidX Media and the Porcupine Android SDK.
+
+## Run the backend
+
 ```bash
 npm install
+cp .env.example .env   # then fill in the keys you need
+npm run dev            # or: npm start
 ```
 
-2. Copy environment variables:
+Main environment variables: `AI_PROVIDER`, `GROQ_API_KEY` (or the key for the provider you choose), `PICOVOICE_ACCESS_KEY`, `TTS_PROVIDER`, `PORT`. Optional: `OPENWEATHER_API_KEY`, `GOOGLE_MAPS_API_KEY`, `TWITTER_BEARER_TOKEN` and the other keys listed in `.env.example`.
+
+Text-only testing without a microphone: `npm run chat`. Demos: `npm run demo`.
+
+## Run the Android app
+
 ```bash
-cp .env.example .env
+cd android
+./gradlew assembleDebug
 ```
 
-3. Configure your API keys in `.env`
+The app reaches the backend on port 3000 (`localhost`, or `10.0.2.2` from the Android emulator). Helper scripts such as `setup-automotive-emulator.sh` and `install-carbot-android.sh` are in the repository root.
 
-4. Run the development server:
-```bash
-npm run dev
-```
+## Project status
 
-## Installation on Google Auto
-
-Instructions for installing on Google Auto platform will be added once the app is built and tested.
-
-## API Requirements
-
-- Target API level: Android 14 (API level 34) or higher
-- Compatible with Android Auto and Android Automotive OS
-- Requires Google Cloud Speech API
-- Requires Picovoice for wake word detection
+Experimental prototype, no longer developed here. See carbot-kotlin-androidauto for the later version.
